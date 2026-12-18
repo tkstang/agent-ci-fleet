@@ -18,6 +18,10 @@ defaults:
   inputs:
     timeoutMinutes: 30
     maxAttempts: 2
+    # Every target uses pnpm. Installing its dependencies (scripts off) in
+    # the credential-free setup job gives the agent the repository's own
+    # tools, such as its formatter.
+    setupCommand: pnpm install --frozen-lockfile --ignore-scripts
 
 targets:
   # Smoke target: this repository, published with GITHUB_TOKEN. Publishing
@@ -28,6 +32,9 @@ targets:
   - id: fleet-self
     repository: tkstang/agent-ci-fleet
     model: deepseek-v4.1-flash
+    # This repository has no dependencies to install.
+    inputs:
+      setupCommand: ''
 
   # Real targets on the default model (Claude Haiku 5.5, personal route).
   # Published with AGENT_CI_TARGET_TOKEN.
@@ -36,3 +43,24 @@ targets:
 
   - id: agent-ci
     repository: tkstang/agent-ci
+
+  - id: work-chronicler
+    repository: tkstang/work-chronicler
+
+  - id: exhibit
+    repository: tkstang/exhibit
+
+  - id: sequence
+    repository: tkstang/sequence
+
+  - id: open-agent-toolkit
+    repository: tkstang/open-agent-toolkit
+
+  - id: github-typescript
+    repository: tkstang/github-typescript
+
+  - id: github-typescript-utils
+    repository: tkstang/github-typescript-utils
+
+  - id: slack-council
+    repository: tkstang/slack-council
