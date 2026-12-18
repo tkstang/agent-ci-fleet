@@ -11,9 +11,10 @@ version: 1
 allowedOwners: [tkstang]
 defaults:
   base: main
-  # Claude Haiku 5.5 through Claude Code. On GitHub-hosted runners this
-  # resolves to the personal route, CLAUDE_CODE_OAUTH_TOKEN.
-  model: claude-haiku-5-5
+  # DeepSeek V4.1 Flash through OpenCode Go (OPENCODE_API_KEY): better
+  # docs output than Claude Haiku 5.5 in the first fleet run, and still
+  # cheap.
+  model: deepseek-v4.1-flash
   mode: edit
   inputs:
     timeoutMinutes: 30
@@ -26,18 +27,14 @@ defaults:
 targets:
   # Smoke target: this repository, published with GITHUB_TOKEN. Publishing
   # to this repository needs "Allow GitHub Actions to create and approve pull
-  # requests" in its Actions settings. It runs DeepSeek V4.1 Flash through
-  # OpenCode Go (OPENCODE_API_KEY), so the wiring can be checked without
-  # spending the Claude subscription.
+  # requests" in its Actions settings.
   - id: fleet-self
     repository: tkstang/agent-ci-fleet
-    model: deepseek-v4.1-flash
     # This repository has no dependencies to install.
     inputs:
       setupCommand: ''
 
-  # Real targets on the default model (Claude Haiku 5.5, personal route).
-  # Published with AGENT_CI_TARGET_TOKEN.
+  # Real targets on the default model. Published with AGENT_CI_TARGET_TOKEN.
   - id: skills
     repository: tkstang/skills
 
@@ -52,9 +49,6 @@ targets:
 
   - id: sequence
     repository: tkstang/sequence
-
-  - id: open-agent-toolkit
-    repository: tkstang/open-agent-toolkit
 
   - id: github-typescript
     repository: tkstang/github-typescript

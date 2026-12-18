@@ -1,6 +1,6 @@
 ---
 title: agent-ci-fleet
-description: Public fleet caller that runs agent-ci maintenance presets across public repositories and opens pull requests with the results.
+description: Public maintenance caller that runs OAT presets across public repositories and opens pull requests.
 ---
 
 # agent-ci-fleet
@@ -21,7 +21,7 @@ artifacts are public.
 ## Files
 
 - `.github/workflows/agent-ci-fleet.yml`: the caller, copied from agent-ci's
-  `consumer-workflows/agent-ci-fleet.yml` and pinned to `v0.3.1`. Manual
+  `consumer-workflows/agent-ci-fleet.yml` and pinned to `v0.3.2`. Manual
   dispatch only.
 - `targets.yaml`: the target list. It starts with one smoke target, this
   repository (`fleet-self`). See [Targets](#targets) for its fields.
@@ -32,30 +32,28 @@ agent-ci validates `targets.yaml` on every run: the schema, unique target ids
 and repositories, `allowedOwners`, and that each model resolves under the
 routing policy in CI. This file sets these fields:
 
-| Field                            | Value here                                             | Purpose                                                     |
-| -------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------- |
-| `version`                        | `1`                                                    | Target-file schema version.                                 |
-| `allowedOwners`                  | `[tkstang]`                                            | GitHub owners a target may belong to.                       |
-| `defaults.base`                  | `main`                                                 | Base branch for target pull requests.                       |
-| `defaults.model`                 | `claude-haiku-5-5`                                     | Model used when a target does not set one.                  |
-| `defaults.mode`                  | `edit`                                                 | Mode applied to each target run.                            |
-| `defaults.inputs.timeoutMinutes` | `30`                                                   | Per-run timeout in minutes.                                 |
-| `defaults.inputs.maxAttempts`    | `2`                                                    | Per-run attempt limit.                                      |
-| `defaults.inputs.setupCommand`   | `pnpm install --frozen-lockfile --ignore-scripts`      | Default dependency-install command for each target.         |
-| `targets[].id`                   | set per target                                         | Unique target id, used by the `target` input.               |
-| `targets[].repository`           | set per target                                         | Target repository as `owner/name`; must be public.          |
-| `targets[].model`                | `fleet-self`: `deepseek-v4.1-flash`                   | Optional per-target model override.                         |
-| `targets[].inputs.setupCommand`  | `fleet-self`: `''`                                     | Optional per-target setup-command override.                 |
+| Field                            | Value here            | Purpose                                            |
+| -------------------------------- | --------------------- | -------------------------------------------------- |
+| `version`                        | `1`                   | Target-file schema version.                        |
+| `allowedOwners`                  | `[tkstang]`           | GitHub owners a target may belong to.              |
+| `defaults.base`                  | `main`                | Base branch for target pull requests.              |
+| `defaults.model`                 | `deepseek-v4.1-flash` | Model used when a target does not set one.         |
+| `defaults.mode`                  | `edit`                | Mode applied to each target run.                   |
+| `defaults.inputs.timeoutMinutes` | `30`                  | Per-run timeout in minutes.                        |
+| `defaults.inputs.maxAttempts`    | `2`                   | Per-run attempt limit.                             |
+| `defaults.inputs.setupCommand`   | `pnpm install --frozen-lockfile --ignore-scripts` | Dependency setup command run with scripts disabled in the credential-free setup job. |
+| `targets[].inputs.setupCommand`  | `''` for `fleet-self` | Optional per-target setup command override; this repository has no dependencies. |
+| `targets[].id`                   | set per target        | Unique target id, used by the `target` input.      |
+| `targets[].repository`           | set per target        | Target repository as `owner/name`; must be public. |
+| `targets[].model`                | not set               | Optional per-target model override.                |
 
 These are this file's values, not built-in defaults: a target with no base
 branch, here or in `defaults`, fails validation.
 
 To add a target, add an entry under `targets` with a unique `id`, set
 `repository` to an `owner/name` under `allowedOwners`, and set `model` only when
-it differs from `defaults.model`. A target inherits `defaults.inputs.setupCommand`
-unless it sets `inputs.setupCommand`; `fleet-self` sets it to an empty string
-because this repository has no dependencies to install. Add the model credential
-in [Setup](#setup), then cover the target with `AGENT_CI_TARGET_TOKEN`.
+it differs from `defaults.model`. Add the model credential in
+[Setup](#setup), then cover the target with `AGENT_CI_TARGET_TOKEN`.
 
 To append a JSON target array after `targets.yaml`, set the
 `AGENT_CI_TARGETS_JSON` repository variable (Settings, Secrets and variables,
@@ -65,11 +63,11 @@ configuration.
 ## Setup
 
 1. Secrets (repository Settings, Secrets and variables, Actions):
-   - `CLAUDE_CODE_OAUTH_TOKEN`, from `claude setup-token`, for the default
-     `claude-haiku-5-5` model. The value starts with `sk-ant-oat01-`.
-     `tools-update` needs no model credential.
-   - `OPENCODE_API_KEY`, the OpenCode Go key, for targets that run an
-     OpenCode Go model (`fleet-self` runs `deepseek-v4.1-flash`).
+   - `OPENCODE_API_KEY`, the OpenCode Go key, for the default
+     `deepseek-v4.1-flash` model. `tools-update` needs no model credential.
+   - `CLAUDE_CODE_OAUTH_TOKEN`, from `claude setup-token`, only for a target
+     that sets `model: claude-haiku-5-5`. The value starts with
+     `sk-ant-oat01-`.
    - `AGENT_CI_TARGET_TOKEN`, a fine-grained token with contents and
      pull-requests write on every target other than this repository. Only the
      resolve and publish jobs receive it.
