@@ -27,18 +27,18 @@ agent-ci validates `targets.yaml` on every run: the schema, unique target ids
 and repositories, `allowedOwners`, and that each model resolves under the
 routing policy in CI. This file sets these fields:
 
-| Field                            | Value here                          | Purpose                                            |
-| -------------------------------- | ----------------------------------- | -------------------------------------------------- |
-| `version`                        | `1`                                 | Target-file schema version.                        |
-| `allowedOwners`                  | `[tkstang]`                         | GitHub owners a target may belong to.              |
-| `defaults.base`                  | `main`                              | Base branch for target pull requests.              |
-| `defaults.model`                 | `claude-haiku-5-5`                  | Model used when a target does not set one.         |
-| `defaults.mode`                  | `edit`                              | Mode applied to each target run.                   |
-| `defaults.inputs.timeoutMinutes` | `30`                                | Per-run timeout in minutes.                        |
-| `defaults.inputs.maxAttempts`    | `2`                                 | Per-run attempt limit.                             |
-| `targets[].id`                   | set per target                      | Unique target id, used by the `target` input.      |
-| `targets[].repository`           | set per target                      | Target repository as `owner/name`; must be public. |
-| `targets[].model`                | `fleet-self`: `deepseek-v4.1-flash` | Optional per-target model override.                |
+| Field                            | Value here            | Purpose                                            |
+| -------------------------------- | --------------------- | -------------------------------------------------- |
+| `version`                        | `1`                   | Target-file schema version.                        |
+| `allowedOwners`                  | `[tkstang]`           | GitHub owners a target may belong to.              |
+| `defaults.base`                  | `main`                | Base branch for target pull requests.              |
+| `defaults.model`                 | `deepseek-v4.1-flash` | Model used when a target does not set one.         |
+| `defaults.mode`                  | `edit`                | Mode applied to each target run.                   |
+| `defaults.inputs.timeoutMinutes` | `30`                  | Per-run timeout in minutes.                        |
+| `defaults.inputs.maxAttempts`    | `2`                   | Per-run attempt limit.                             |
+| `targets[].id`                   | set per target        | Unique target id, used by the `target` input.      |
+| `targets[].repository`           | set per target        | Target repository as `owner/name`; must be public. |
+| `targets[].model`                | not set               | Optional per-target model override.                |
 
 These are this file's values, not built-in defaults: a target with no base
 branch, here or in `defaults`, fails validation.
@@ -56,11 +56,11 @@ configuration.
 ## Setup
 
 1. Secrets (repository Settings, Secrets and variables, Actions):
-   - `CLAUDE_CODE_OAUTH_TOKEN`, from `claude setup-token`, for the default
-     `claude-haiku-5-5` model. The value starts with `sk-ant-oat01-`.
-     `tools-update` needs no model credential.
-   - `OPENCODE_API_KEY`, the OpenCode Go key, for targets that run an
-     OpenCode Go model (`fleet-self` runs `deepseek-v4.1-flash`).
+   - `OPENCODE_API_KEY`, the OpenCode Go key, for the default
+     `deepseek-v4.1-flash` model. `tools-update` needs no model credential.
+   - `CLAUDE_CODE_OAUTH_TOKEN`, from `claude setup-token`, only for a target
+     that sets `model: claude-haiku-5-5`. The value starts with
+     `sk-ant-oat01-`.
    - `AGENT_CI_TARGET_TOKEN`, a fine-grained token with contents and
      pull-requests write on every target other than this repository. Only the
      resolve and publish jobs receive it.
