@@ -53,9 +53,6 @@ targets:
   - id: sequence
     repository: tkstang/sequence
 
-  - id: open-agent-toolkit
-    repository: tkstang/open-agent-toolkit
-
   - id: github-typescript
     repository: tkstang/github-typescript
 
