@@ -1,6 +1,6 @@
 ---
 title: agent-ci-fleet
-description: Public maintenance caller that runs OAT presets across public repositories and opens pull requests.
+description: Public maintenance fleet that runs OAT maintenance presets across public repositories and opens pull requests with the results.
 ---
 
 # agent-ci-fleet
@@ -21,10 +21,11 @@ artifacts are public.
 ## Files
 
 - `.github/workflows/agent-ci-fleet.yml`: the caller, copied from agent-ci's
-  `consumer-workflows/agent-ci-fleet.yml` and pinned to `v0.3.2`. Manual
+  `consumer-workflows/agent-ci-fleet.yml` and pinned to `v0.3.3`. Manual
   dispatch only.
-- `targets.yaml`: the target list. It starts with one smoke target, this
-  repository (`fleet-self`). See [Targets](#targets) for its fields.
+- `targets.yaml`: the target list. It starts with this repository as the
+  `fleet-self` smoke target, followed by real targets on the default model.
+  See [Targets](#targets) for its fields.
 
 ## Targets
 
@@ -41,8 +42,6 @@ routing policy in CI. This file sets these fields:
 | `defaults.mode`                  | `edit`                | Mode applied to each target run.                   |
 | `defaults.inputs.timeoutMinutes` | `30`                  | Per-run timeout in minutes.                        |
 | `defaults.inputs.maxAttempts`    | `2`                   | Per-run attempt limit.                             |
-| `defaults.inputs.setupCommand`   | `pnpm install --frozen-lockfile --ignore-scripts` | Dependency setup command run with scripts disabled in the credential-free setup job. |
-| `targets[].inputs.setupCommand`  | `''` for `fleet-self` | Optional per-target setup command override; this repository has no dependencies. |
 | `targets[].id`                   | set per target        | Unique target id, used by the `target` input.      |
 | `targets[].repository`           | set per target        | Target repository as `owner/name`; must be public. |
 | `targets[].model`                | not set               | Optional per-target model override.                |

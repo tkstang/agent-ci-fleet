@@ -1,12 +1,12 @@
 ---
-title: agent-ci-fleet documentation
-description: Entry point for agent-ci-fleet documentation, covering setup, targets, operation, and troubleshooting.
+title: agent-ci-fleet
+description: Documentation entrypoint for the public agent-ci maintenance fleet repository.
 ---
 
-# agent-ci-fleet documentation
+# agent-ci-fleet
 
-This directory contains the documentation for the agent-ci public fleet repository. Use the overview to understand what the fleet does, then follow its setup and running sections.
+This repository runs the OAT maintenance presets across public repositories and opens pull requests with the results.
 
 ## Contents
 
-- [agent-ci-fleet overview](./README.md) — Purpose, setup, targets, running the fleet, and troubleshooting.
+- [README](README.md) — overview, targets, setup, running, and troubleshooting for the fleet.
