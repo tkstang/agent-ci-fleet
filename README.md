@@ -16,10 +16,11 @@ artifacts are public.
 ## Files
 
 - `.github/workflows/agent-ci-fleet.yml`: the caller, copied from agent-ci's
-  `consumer-workflows/agent-ci-fleet.yml` and pinned to `v0.2.0`. Manual
-  dispatch only.
-- `targets.yaml`: the target list. It starts with one smoke target, this
-  repository (`fleet-self`). See [Targets](#targets) for its fields.
+  `consumer-workflows/agent-ci-fleet.yml` and pinned to an agent-ci release
+  (see its `uses:` line). Manual dispatch only.
+- `targets.yaml`: the target list. It starts with this repository as the
+  `fleet-self` smoke target, followed by real targets on the default model.
+  See [Targets](#targets) for its fields.
 
 ## Targets
 
